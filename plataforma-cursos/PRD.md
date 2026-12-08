@@ -1,6 +1,6 @@
-# PRD — Plataforma de Venda de Cursos Online
+# PRD — Vanuza Cursos: plataforma de venda de cursos online
 
-> **Estado:** rascunho v0.1, à espera de aprovação
+> **Estado:** rascunho v0.2, com D1 e D2 decididas; restantes decisões à espera de aprovação
 > **Fonte de verdade** para o agente de código. Qualquer alteração de âmbito tem de ficar registada aqui.
 > Convenções: **[PRESSUPOSTO]** marca algo que assumimos e que deve ser confirmado. **[DECISÃO Dn]** marca algo que tem de ser aprovado antes de avançar (ver secção 13).
 
@@ -17,7 +17,7 @@ Os vídeos ficam alojados no YouTube. O front-end é publicado no GitHub Pages, 
 
 O visual segue a imagem de referência (`docs/referencia-design.jpg`): fundo creme, dourado, serifas elegantes, fotografia de qualidade e um tom sofisticado.
 
-**[PRESSUPOSTO]** A plataforma é de **uma só marca e uma só formadora** (por exemplo, cursos de etiqueta social e à mesa, como na imagem). Não é um marketplace com vários formadores. **[DECISÃO D1]**
+**Marca: Vanuza Cursos** (decidido, D1). A plataforma é de uma só marca e uma só formadora, com cursos como os de etiqueta social e à mesa da imagem. Não é um marketplace com vários formadores.
 
 **[PRESSUPOSTO]** O público está sobretudo em **Angola**: língua português, moeda **Kwanza (Kz)**, contactos +244, acesso maioritariamente por **telemóvel** com dados móveis.
 
@@ -53,11 +53,10 @@ O visual segue a imagem de referência (`docs/referencia-design.jpg`): fundo cre
 
 ### J2 — Registar e comprar (Visitante → Aluno)
 1. Cria conta (nome, e-mail, telefone, palavra-passe) ou entra.
-2. Confirma o pedido do curso escolhido.
-3. Vê as **instruções de pagamento**: valor, IBAN/Multicaixa Express e referência do pedido. **[DECISÃO D2]**
-4. Paga fora da plataforma e indica na plataforma a referência da transação. Opcionalmente, envia o comprovativo por WhatsApp com um botão que abre a conversa já preenchida.
-5. O pedido fica **"Pendente de confirmação"**.
-6. A administradora confirma e o curso aparece em "Os meus cursos". O aluno é avisado. **[DECISÃO D5]**
+2. Confirma o pedido do curso escolhido. A plataforma cria o pedido com uma referência única e o estado **"Pendente"**.
+3. Toca em **"Combinar pagamento no WhatsApp"**. Abre-se uma conversa com o WhatsApp da Vanuza Cursos, com a mensagem já escrita: nome, curso, valor e referência do pedido.
+4. A forma de pagamento combina-se na conversa, e o aluno paga fora da plataforma (decidido, D2).
+5. A administradora regista na plataforma que recebeu o pagamento e confirma o pedido. O curso aparece em "Os meus cursos" e o aluno é avisado. **[DECISÃO D5]**
 
 ### J3 — Estudar (Aluno)
 1. Entra e abre "Os meus cursos".
@@ -72,8 +71,8 @@ O visual segue a imagem de referência (`docs/referencia-design.jpg`): fundo cre
 4. Pré-visualiza e publica (ou deixa em rascunho).
 
 ### J5 — Confirmar pagamentos (Administradora)
-1. Vê a lista de pedidos pendentes (aluno, curso, valor, referência indicada, data).
-2. Confere no banco e **confirma** (o aluno passa a ter acesso) ou **rejeita** com um motivo.
+1. Recebe a mensagem no WhatsApp com a referência do pedido e combina o pagamento com o aluno.
+2. Abre o pedido na plataforma (pesquisa pela referência), indica a forma de pagamento usada e **confirma** (o aluno passa a ter acesso) ou **rejeita/cancela** com um motivo.
 3. Se for preciso, concede acesso manualmente, por exemplo a quem pagou em mão.
 
 ---
@@ -90,8 +89,8 @@ O visual segue a imagem de referência (`docs/referencia-design.jpg`): fundo cre
 ### Aluno
 - **US-06** Como aluno, quero criar conta e entrar com e-mail e palavra-passe.
 - **US-07** Como aluno, quero recuperar a palavra-passe se a esquecer. **[DECISÃO D4]**
-- **US-08** Como aluno, quero fazer um pedido de compra e receber instruções de pagamento claras.
-- **US-09** Como aluno, quero indicar a referência do meu pagamento e ver o estado do pedido.
+- **US-08** Como aluno, quero fazer um pedido de compra e falar logo com a Vanuza Cursos no WhatsApp para combinar o pagamento.
+- **US-09** Como aluno, quero ver o estado do meu pedido (pendente, confirmado, rejeitado).
 - **US-10** Como aluno, quero ver os cursos a que tenho acesso e continuar onde parei.
 - **US-11** Como aluno, quero assistir às aulas no telemóvel e marcá-las como concluídas.
 - **US-12** Como aluno, quero ver a minha percentagem de progresso em cada curso.
@@ -148,9 +147,9 @@ Prioridade: **M** = obrigatório no MVP, **S** = desejável no MVP se couber, **
 | ID | Requisito | Prior. |
 |----|-----------|--------|
 | RF-19 | Criar pedido de compra de um curso, com referência única (ex.: `CUR-2026-000123`). | M |
-| RF-20 | Mostrar as instruções de pagamento configuradas pela administradora (IBAN, titular, número Multicaixa Express) com o valor e a referência. | M |
-| RF-21 | O aluno indica a referência/ID da transação e, se quiser, uma nota. | M |
-| RF-22 | Botão "Enviar comprovativo por WhatsApp" que abre a conversa com uma mensagem preenchida (referência, curso, valor). | M |
+| RF-20 | Depois de criar o pedido, mostrar o resumo (curso, valor, referência) e o botão "Combinar pagamento no WhatsApp", que abre `wa.me` com o número configurado e uma mensagem preenchida (nome, curso, valor, referência). A plataforma **não mostra dados bancários** nem recebe pagamentos. | M |
+| RF-21 | O mesmo botão está disponível em "Os meus pedidos" enquanto o pedido estiver pendente. | M |
+| RF-22 | Ao confirmar, a administradora indica a forma de pagamento (`transferência`, `Multicaixa Express`, `numerário`, `outro`) e, se quiser, uma nota interna. O aluno não vê a nota interna. | M |
 | RF-23 | Estados do pedido: `pendente` → `confirmado` ou `rejeitado`; também `cancelado` pelo aluno enquanto estiver pendente. | M |
 | RF-24 | Ao confirmar, cria-se a inscrição e o aluno tem acesso logo. | M |
 | RF-25 | Um aluno não pode ter dois pedidos pendentes nem pedir um curso a que já tem acesso. | M |
@@ -180,7 +179,7 @@ Prioridade: **M** = obrigatório no MVP, **S** = desejável no MVP se couber, **
 | RF-41 | Lista de pedidos com filtro por estado, e ações confirmar e rejeitar (com motivo). | M |
 | RF-42 | Lista de alunos com pesquisa por nome, e-mail ou telefone; detalhe com cursos e progresso. | M |
 | RF-43 | Conceder e retirar acesso a um curso manualmente, com registo de quem o fez e quando. | M |
-| RF-44 | Configurações: dados de pagamento, número de WhatsApp, links das redes sociais e texto "sobre". | M |
+| RF-44 | Configurações: número de WhatsApp, texto da mensagem pré-preenchida, links das redes sociais e texto "sobre". | M |
 | RF-45 | Desativar a conta de um aluno (deixa de conseguir entrar). | S |
 
 ---
@@ -221,7 +220,7 @@ Prioridade: **M** = obrigatório no MVP, **S** = desejável no MVP se couber, **
 ### Aluno (com sessão)
 | Página | Conteúdo |
 |--------|----------|
-| `/checkout/:slug` | Resumo do pedido, instruções de pagamento, campo da referência, botão de WhatsApp. |
+| `/checkout/:slug` | Resumo do pedido (curso, valor, referência) e botão "Combinar pagamento no WhatsApp". |
 | `/conta/cursos` | Os meus cursos. |
 | `/conta/pedidos` | Os meus pedidos. |
 | `/conta/perfil` | Perfil e palavra-passe. |
@@ -274,10 +273,10 @@ Modelo concetual. O esquema detalhado fica no `DATABASE.md`.
 | **Curso** | slug (único), título, descrição curta e longa, "o que vai aprender", público-alvo, imagem de capa (URL), vídeo de apresentação (ID YouTube), preço (Kz, inteiro), estado, destaque, ordem | |
 | **Módulo** | curso, título, ordem | Pode ficar embutido no curso. |
 | **Aula** | curso, módulo, título, descrição, ID do vídeo YouTube, duração (min), gratuita (sim/não), ordem | O ID do vídeo de uma aula paga é dado protegido. |
-| **Pedido** | referência (única), aluno, curso, valor gravado, referência de pagamento indicada pelo aluno, nota, estado, motivo de rejeição, quem confirmou e quando, datas | Histórico financeiro: nunca se apaga. |
+| **Pedido** | referência (única), aluno, curso, valor gravado, estado, forma de pagamento (registada pela administradora), nota interna, motivo de rejeição, quem confirmou e quando, datas | Histórico financeiro: nunca se apaga. |
 | **Inscrição** | aluno, curso, origem (pedido ou manual), pedido, ativa, concedida por, datas | Única por aluno e curso. |
 | **Progresso** | aluno, curso, aulas concluídas, última aula aberta, datas | |
-| **Configurações** | dados de pagamento, WhatsApp, redes sociais, texto "sobre" | Um só documento. |
+| **Configurações** | WhatsApp, modelo da mensagem, redes sociais, texto "sobre" | Um só documento. |
 | **Token de recuperação** | utilizador, hash do token, expiração, usado | Só se D4 incluir e-mail. |
 
 Retenção: os pedidos e as inscrições guardam-se enquanto a conta existir. Se uma conta for eliminada, os dados pessoais são anonimizados, mas os registos financeiros mantêm-se.
@@ -290,7 +289,7 @@ Retenção: os pedidos e as inscrições guardam-se enquanto a conta existir. Se
 |------------|-----|-------|
 | **YouTube (IFrame embed)** | Reproduzir aulas e vídeos de apresentação. | Não precisa de chave de API. Usa `youtube-nocookie.com`. **[DECISÃO D2-bis]** sobre a proteção dos vídeos (ver abaixo). |
 | **Redes sociais** | Links, partilha e etiquetas Open Graph. | Sem API nem tokens. |
-| **WhatsApp (click-to-chat `wa.me`)** | Contacto e envio de comprovativos. | Sem API. |
+| **WhatsApp (click-to-chat `wa.me`)** | Contacto geral e combinação do pagamento de cada pedido. | Sem API: só links `wa.me` com mensagem pré-preenchida. |
 | **MongoDB Atlas (M0)** | Base de dados. | Gratuito, 512 MB. |
 | **Render (Web Service gratuito)** | API. | Adormece por inatividade (RNF-02). |
 | **GitHub Pages** | Front-end estático (landing + aplicação). | **[PRESSUPOSTO]** O repositório tem de ser **público** para o Pages ser gratuito. |
@@ -329,7 +328,7 @@ O YouTube não tem forma de restringir um vídeo a quem pagou na nossa plataform
 - Landing page com redes sociais, WhatsApp, partilha e etiquetas Open Graph.
 - Catálogo e detalhe de cursos.
 - Contas de aluno (registo, entrar, sair, perfil, recuperação conforme D4).
-- Compra com **pagamento manual** e confirmação pela administradora.
+- Compra com **pagamento combinado por WhatsApp** e confirmação pela administradora na plataforma.
 - Área do aluno com leitor de aulas YouTube e progresso.
 - Administração: cursos, módulos, aulas, pedidos, alunos e configurações.
 - Páginas de privacidade e termos.
@@ -343,7 +342,7 @@ O YouTube não tem forma de restringir um vídeo a quem pagou na nossa plataform
 - Vários formadores ou marketplace.
 - App nativa e PWA instalável.
 - Feed do Instagram incorporado.
-- Upload de ficheiros (capas, comprovativos, materiais em PDF).
+- Upload de ficheiros (capas, materiais em PDF).
 - Várias línguas.
 - Login com Google ou Facebook.
 - Aulas em direto.
@@ -369,8 +368,8 @@ O YouTube não tem forma de restringir um vídeo a quem pagou na nossa plataform
 
 | ID | Decisão | Proposta |
 |----|---------|----------|
-| **D1** | Uma só marca e formadora, ou vários formadores? | Uma só marca. Qual é o nome e o domínio da marca? |
-| **D2** | Como se paga? | Pagamento manual (transferência / Multicaixa Express) com referência indicada pelo aluno e confirmação da administradora. Confirmar os meios aceites. |
+| **D1** | Marca | ✅ **Decidido:** Vanuza Cursos, uma só marca e formadora. Domínio próprio fica para depois (usa-se o endereço do GitHub Pages). |
+| **D2** | Como se paga? | ✅ **Decidido:** o aluno faz o pedido e combina o pagamento pelo WhatsApp; a administradora confirma na plataforma. |
 | **D2-bis** | Proteção dos vídeos no YouTube | Vídeos não listados, com o risco aceite de que podem ser partilhados. |
 | **D3** | O que é "ligada às redes sociais"? | Links, WhatsApp, partilha e Open Graph. Sem feed incorporado. Quais são as redes e os perfis? |
 | **D4** | Recuperação de palavra-passe | (a) por e-mail com um fornecedor gratuito (Brevo ou Resend), **recomendado**; ou (b) a administradora gera um link de redefinição e envia-o por WhatsApp. |
