@@ -13,8 +13,13 @@
 const express = require('express');
 const { obterCriador, ErroPergunta } = require('./perguntas');
 const { bancoPerguntas, obterPergunta, paraAluno } = require('./banco-perguntas');
-const { alunosExemplo, obterAlunoExemplo } = require('./dados-exemplo');
+const { obterAlunoExemplo } = require('./dados-exemplo');
 const { paginaConfig, paginaQuestionario, paginaRelatorio, paginaErro } = require('./paginas');
+const { RepositorioResultados } = require('./repositorio-resultados');
+const { AdaptadorAnalyticsInvenira } = require('./analytics-invenira');
+
+/** Fonte interna dos resultados (Adaptee do padrão Adapter). */
+const repositorioResultados = new RepositorioResultados();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -121,14 +126,18 @@ app.get('/deploy', (req, res) => {
 // 4. Lista de analytics disponíveis
 // ---------------------------------------------------------------------------
 
+/**
+ * Devolve o fornecedor de analytics para este pedido.
+ * PADRÃO ADAPTER: as rotas só conhecem o Target (FornecedorAnalyticsInvenira);
+ * quem o implementa é o Adapter, que converte os dados do RepositorioResultados.
+ * É criado por pedido porque os URLs de relatório dependem do URL base.
+ */
+function fornecedorAnalytics(req) {
+  return new AdaptadorAnalyticsInvenira(repositorioResultados, obterBaseUrl(req));
+}
+
 app.get('/analytics-list', (req, res) => {
-  res.json({
-    qualAnalytics: [{ name: 'Relatório do aluno', type: 'URL' }],
-    quantAnalytics: [
-      { name: 'Respostas certas', type: 'integer' },
-      { name: 'Tempo total (s)', type: 'integer' },
-    ],
-  });
+  res.json(fornecedorAnalytics(req).obterListaAnalytics());
 });
 
 // ---------------------------------------------------------------------------
@@ -141,24 +150,8 @@ app.post('/analytics', (req, res) => {
     return erroPedido(res, 'O campo "activityID" é obrigatório.');
   }
 
-  const base = obterBaseUrl(req);
-  const id = encodeURIComponent(activityID);
-
-  res.json(
-    alunosExemplo.map((aluno) => ({
-      inveniraStdID: aluno.inveniraStdID,
-      quantAnalytics: [
-        { name: 'Respostas certas', value: aluno.certas },
-        { name: 'Tempo total (s)', value: aluno.tempo },
-      ],
-      qualAnalytics: [
-        {
-          name: 'Relatório do aluno',
-          value: `${base}/relatorio?id=${id}&aluno=${aluno.inveniraStdID}`,
-        },
-      ],
-    })),
-  );
+  // A conversão para o formato da Inven!RA é feita pelo Adapter.
+  res.json(fornecedorAnalytics(req).obterAnalytics(activityID));
 });
 
 // ---------------------------------------------------------------------------
