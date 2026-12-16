@@ -104,6 +104,15 @@ curl -X POST http://localhost:3000/questionario/corrigir \
 # → {"certas":3,"total":3}
 ```
 
+## Adapter (padrão estrutural)
+
+As analytics da Inven!RA (`GET /analytics-list` e `POST /analytics`) passam por um
+Adapter: as rotas usam o Target `FornecedorAnalyticsInvenira`, implementado por
+`AdaptadorAnalyticsInvenira`, que converte os resultados internos do
+`RepositorioResultados` (Adaptee) para o formato JSON da Inven!RA. Explicação,
+alternativas e dilemas em [`docs/PADRAO.md`](docs/PADRAO.md); diagramas em
+[`docs/DIAGRAMAS.md`](docs/DIAGRAMAS.md).
+
 ## Factory Method
 
 | Papel no padrão     | Classe(s)                                                              |

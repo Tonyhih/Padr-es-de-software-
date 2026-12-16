@@ -1,0 +1,28 @@
+@startuml diagrama-sequencia
+' Diagrama de sequência: POST /analytics atravessa o padrão Adapter.
+title POST /analytics - da Inven!RA à resposta JSON, através do Adapter
+
+actor "Inven!RA" as InvenRA
+participant "Rota\nPOST /analytics\n(server.js)" as Rota
+participant "adaptador :\nAdaptadorAnalyticsInvenira\n«Adapter»" as Adapter
+participant "repositorio :\nRepositorioResultados\n«Adaptee»" as Adaptee
+database "dados-exemplo.js" as Dados
+
+InvenRA -> Rota : POST /analytics\n{ "activityID": "abc" }
+alt activityID em falta ou vazio
+  Rota --> InvenRA : 400 { erro }
+else pedido válido
+  create Adapter
+  Rota -> Adapter : new AdaptadorAnalyticsInvenira(repositorio, baseUrl)
+  Rota -> Adapter : obterAnalytics("abc")\n(interface do Target)
+  Adapter -> Adaptee : listarResultados("abc")\n(interface do Adaptee)
+  Adaptee -> Dados : ler alunos
+  Dados --> Adaptee : registos
+  Adaptee --> Adapter : [{ inveniraStdID, certas, total, tempo }]
+  loop para cada registo
+    Adapter -> Adapter : quantAnalytics = [{ name, value }]\nqualAnalytics = [{ name, value: URL do relatório }]
+  end
+  Adapter --> Rota : [{ inveniraStdID, quantAnalytics, qualAnalytics }]
+  Rota --> InvenRA : 200 JSON (formato da Inven!RA)
+end
+@enduml

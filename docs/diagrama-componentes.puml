@@ -1,0 +1,49 @@
+@startuml diagrama-componentes
+' Diagrama de componentes: padrão Adapter nas analytics do Activity Provider.
+title Activity Provider - padrão Adapter nas analytics da Inven!RA
+
+skinparam componentStyle uml2
+
+node "Inven!RA" as InvenRA {
+  component "Plataforma Inven!RA" as Plataforma
+}
+
+node "Activity Provider (Node.js + Express)" as AP {
+  component "server.js\n(rotas HTTP)" as Rotas {
+    portin "GET /analytics-list" as PList
+    portin "POST /analytics" as PAnalytics
+  }
+
+  package "analytics-invenira.js" {
+    interface "FornecedorAnalyticsInvenira\n«Target»\nobterListaAnalytics()\nobterAnalytics(activityID)" as Target
+    component "AdaptadorAnalyticsInvenira\n«Adapter»" as Adapter
+    component "Definição das analytics\n(nome, tipo, valor)" as Definicoes
+  }
+
+  component "RepositorioResultados\n«Adaptee»\nlistarResultados(activityID)" as Adaptee
+}
+
+database "Camada de dados" as Dados {
+  component "dados-exemplo.js\n{ inveniraStdID, certas, total, tempo }" as DadosExemplo
+}
+
+Plataforma --> PList : HTTP GET
+Plataforma --> PAnalytics : HTTP POST { activityID }
+
+Rotas ..> Target : usa (Client)
+Adapter ..|> Target : implementa
+Adapter --> Adaptee : delega (composição)
+Adapter ..> Definicoes : converte com
+Adaptee --> DadosExemplo : lê
+
+note right of Adapter
+  Converte cada registo interno em
+  quantAnalytics / qualAnalytics
+  com pares { name, value }.
+end note
+
+note bottom of Rotas
+  As rotas só conhecem o Target;
+  URLs, métodos e JSON não mudaram.
+end note
+@enduml
