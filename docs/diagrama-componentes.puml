@@ -1,6 +1,7 @@
 @startuml diagrama-componentes
-' Diagrama de componentes: padrão Adapter nas analytics do Activity Provider.
-title Activity Provider - padrão Adapter nas analytics da Inven!RA
+' Diagrama de componentes do Activity Provider, atualizado com o padrão
+' estrutural Adapter nas analytics da Inven!RA.
+title Activity Provider "Questionário sobre padrões de projeto" - componentes (padrão Adapter)
 
 skinparam componentStyle uml2
 
@@ -8,33 +9,52 @@ node "Inven!RA" as InvenRA {
   component "Plataforma Inven!RA" as Plataforma
 }
 
+actor "Aluno" as Aluno
+
 node "Activity Provider (Node.js + Express)" as AP {
   component "server.js\n(rotas HTTP)" as Rotas {
+    portin "GET /config" as PConfig
+    portin "GET /json-params" as PParams
+    portin "GET /deploy" as PDeploy
     portin "GET /analytics-list" as PList
     portin "POST /analytics" as PAnalytics
+    portin "GET /questionario\nPOST /questionario/*\nGET /relatorio" as PAluno
   }
 
-  package "analytics-invenira.js" {
+  component "paginas.js\n(páginas HTML)" as Paginas
+
+  package "analytics-invenira.js  «padrão Adapter»" as PacoteAdapter {
     interface "FornecedorAnalyticsInvenira\n«Target»\nobterListaAnalytics()\nobterAnalytics(activityID)" as Target
     component "AdaptadorAnalyticsInvenira\n«Adapter»" as Adapter
     component "Definição das analytics\n(nome, tipo, valor)" as Definicoes
   }
 
   component "RepositorioResultados\n«Adaptee»\nlistarResultados(activityID)" as Adaptee
+
+  component "perguntas.js\n(Factory Method)" as Perguntas
 }
 
 database "Camada de dados" as Dados {
   component "dados-exemplo.js\n{ inveniraStdID, certas, total, tempo }" as DadosExemplo
+  component "banco-perguntas.js" as Banco
 }
 
+Plataforma --> PConfig : HTTP GET
+Plataforma --> PParams : HTTP GET
+Plataforma --> PDeploy : HTTP GET ?activityID
 Plataforma --> PList : HTTP GET
 Plataforma --> PAnalytics : HTTP POST { activityID }
+Aluno --> PAluno : browser
 
-Rotas ..> Target : usa (Client)
+Rotas ..> Paginas : config, questionário, relatório
+Rotas ..> Target : analytics (Client)
 Adapter ..|> Target : implementa
 Adapter --> Adaptee : delega (composição)
 Adapter ..> Definicoes : converte com
 Adaptee --> DadosExemplo : lê
+Rotas ..> Perguntas : corrigir respostas
+Rotas ..> Banco : perguntas do questionário
+Rotas ..> DadosExemplo : relatório
 
 note right of Adapter
   Converte cada registo interno em
@@ -43,7 +63,7 @@ note right of Adapter
 end note
 
 note bottom of Rotas
-  As rotas só conhecem o Target;
-  URLs, métodos e JSON não mudaram.
+  As rotas de analytics só conhecem o Target.
+  URLs, métodos HTTP e JSON da Inven!RA não mudaram.
 end note
 @enduml

@@ -9,30 +9,37 @@ os mesmos elementos e relações.
 
 ```mermaid
 flowchart LR
-    subgraph INVENRA["Inven!RA"]
-        Plataforma["Plataforma Inven!RA"]
-    end
+    Plataforma["Plataforma Inven!RA"]
+    Aluno(("Aluno"))
 
     subgraph AP["Activity Provider (Node.js + Express)"]
-        Rotas["server.js<br/>GET /analytics-list<br/>POST /analytics<br/>(Client)"]
-        subgraph MOD["analytics-invenira.js"]
+        Rotas["server.js (rotas HTTP)<br/>GET /config · GET /json-params · GET /deploy<br/>GET /analytics-list · POST /analytics<br/>GET /questionario · POST /questionario/* · GET /relatorio"]
+        Paginas["paginas.js<br/>(páginas HTML)"]
+        subgraph MOD["analytics-invenira.js «padrão Adapter»"]
             Target(["FornecedorAnalyticsInvenira<br/>«Target»<br/>obterListaAnalytics()<br/>obterAnalytics(activityID)"])
             Adapter["AdaptadorAnalyticsInvenira<br/>«Adapter»"]
             Definicoes["Definição das analytics<br/>(nome, tipo, valor)"]
         end
         Adaptee["RepositorioResultados<br/>«Adaptee»<br/>listarResultados(activityID)"]
+        Perguntas["perguntas.js<br/>(Factory Method)"]
     end
 
     subgraph DADOS["Camada de dados"]
         DadosExemplo[("dados-exemplo.js<br/>inveniraStdID, certas, total, tempo")]
+        Banco[("banco-perguntas.js")]
     end
 
     Plataforma -- "HTTP GET / POST" --> Rotas
-    Rotas -. "usa" .-> Target
+    Aluno -- "browser" --> Rotas
+    Rotas -. "config, questionário, relatório" .-> Paginas
+    Rotas -. "analytics (Client)" .-> Target
     Adapter -. "implementa" .-> Target
     Adapter -- "delega (composição)" --> Adaptee
     Adapter -. "converte com" .-> Definicoes
     Adaptee -- "lê" --> DadosExemplo
+    Rotas -. "corrigir respostas" .-> Perguntas
+    Rotas -. "perguntas do questionário" .-> Banco
+    Rotas -. "relatório" .-> DadosExemplo
 ```
 
 ## Sequência: `POST /analytics`
